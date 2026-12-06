@@ -258,6 +258,16 @@ function renderStats() {
 async function onStormToggle(event) {
   const turnOn = event.target.checked;
 
+  // Optional PIN (set in firebase-config.js) so random visitors cannot flip Storm Mode
+  if (typeof coordinatorPin !== 'undefined' && coordinatorPin) {
+    const entered = prompt('Enter the coordinator PIN to change Storm Mode:');
+    if (entered !== coordinatorPin) {
+      event.target.checked = state.storm;
+      if (entered !== null) toast('Wrong PIN.');
+      return;
+    }
+  }
+
   // Turning on wipes everyone's check marks for ALL devices, so ask first
   if (turnOn && checkedCount() > 0) {
     const ok = confirm(`Storm Mode resets ${checkedCount()} checked people to "not checked" for everyone. Continue?`);
