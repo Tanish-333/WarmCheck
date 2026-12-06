@@ -9,10 +9,11 @@
  * data is saved only in this browser (localStorage), so you can still try everything.
  */
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBKJ3qU_CRbk-0O-58RwYwXlr88W3RDnmM",
+  authDomain: "warmcheck.firebaseapp.com",
+  projectId: "warmcheck",
+  storageBucket: "warmcheck.firebasestorage.app",
+  messagingSenderId: "224932543323",
+  appId: "1:224932543323:web:24d29d8a78d0b5e9b7f87e",
+  measurementId: "G-6VX8CDGN33"
 };
