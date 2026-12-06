@@ -36,24 +36,15 @@ Plain HTML, CSS and JavaScript. No build step. No login.
 
 1. In the left menu choose **Build > Firestore Database > Create database**.
 2. Pick a location, then start in **test mode**.
-3. Open the **Rules** tab and paste this (it lets anyone read and write, which is fine for a hackathon demo):
+3. Open the **Rules** tab, paste everything from the `firestore.rules` file in this repo, and click **Publish**.
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}
-```
-
-> Because there is no login, anyone with the link can read and change the data. Only use fake people for demos. Before real use, add authentication and tighter rules.
+These rules keep the app safer without a login: people can only be added with valid details, only the check fields can be changed later, and nobody can delete anyone. Anyone can still add fake people or tick boxes, so only use the real thing with a trusted group. If the app stops saving after you publish them, tell whoever built it, or temporarily switch back to test mode rules.
 
 ### 3. Add your config
 
 Open `firebase-config.js` and replace each `YOUR_...` placeholder with your values.
+
+Optional: set `coordinatorPin` in `firebase-config.js` so only people who know the PIN can switch Storm Mode. It only stops casual button pressing, since the PIN is visible in the page source.
 
 ### 4. Run it
 
