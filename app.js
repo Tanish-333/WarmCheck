@@ -278,3 +278,132 @@ initFns.push(() => {
   $('#storm-toggle').addEventListener('change', onStormToggle);
   renderers.push(renderStorm, renderStats);
 });
+
+/* =========================================================
+   5. Shared constants + Add a Person form
+   ========================================================= */
+
+const NEEDS = ['No heat', 'Needs medication', 'Mobility help', 'Lives alone', 'Has pets'];
+
+/* `weight` is used for sorting: lower number = more urgent */
+const RISKS = {
+  high:   { label: 'High',   hint: 'Check first',       weight: 0 },
+  medium: { label: 'Medium', hint: 'Check today',       weight: 1 },
+  low:    { label: 'Low',    hint: 'Doing fine alone',  weight: 2 }
+};
+
+/* Build the needs chips and risk buttons from the lists above */
+function buildFormOptions() {
+  $('#needs-options').innerHTML = NEEDS.map((need, i) => `
+    <label class="chip-check">
+      <input type="checkbox" name="needs" value="${need}" id="need-${i}">
+      <span>${need}</span>
+    </label>`).join('');
+
+  $('#risk-options').innerHTML = Object.entries(RISKS).map(([key, risk]) => `
+    <label class="risk-option risk-${key}">
+      <input type="radio" name="risk" value="${key}">
+      <span><b>${risk.label}</b><small>${risk.hint}</small></span>
+    </label>`).join('');
+}
+
+/* Show or clear an error under a field */
+function setFieldError(field, message) {
+  const error = $(`#err-${field}`);
+  const input = $(`#f-${field}`);
+  error.hidden = !message;
+  error.textContent = message || '';
+  if (input) {
+    if (message) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', `err-${field}`);
+    } else {
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+    }
+  }
+}
+
+/* Check the form. Returns the cleaned data, or null if something is wrong. */
+function readPersonForm(form) {
+  const data = {
+    name: form.name.value.trim(),
+    address: form.address.value.trim(),
+    phone: form.phone.value.trim(),
+    notes: form.notes.value.trim(),
+    needs: $$('input[name="needs"]:checked', form).map((box) => box.value),
+    risk: (form.querySelector('input[name="risk"]:checked') || {}).value || ''
+  };
+
+  const digits = data.phone.replace(/\D/g, '');
+  const errors = {
+    name: data.name.length < 2 ? 'Please enter the full name.' : '',
+    address: data.address.length < 5 ? 'Please enter the address so volunteers can find it.' : '',
+    phone: digits.length < 7 || digits.length > 15 || /[^\d\s()+.\-]/.test(data.phone)
+      ? 'Please enter a valid phone number, like (555) 555-0123.' : '',
+    risk: data.risk ? '' : 'Please choose a risk level.'
+  };
+
+  Object.entries(errors).forEach(([field, message]) => setFieldError(field, message));
+
+  const firstBad = Object.keys(errors).find((field) => errors[field]);
+  if (firstBad) {
+    const target = firstBad === 'risk' ? form.querySelector('input[name="risk"]') : $(`#f-${firstBad}`);
+    target.focus();
+    return null;
+  }
+  return data;
+}
+
+async function onPersonSubmit(event) {
+  event.preventDefault();
+  const form = event.target;
+  const data = readPersonForm(form);
+  if (!data) return;
+
+  const button = $('#save-person');
+  button.disabled = true;
+  button.textContent = 'Saving...';
+
+  try {
+    await store.addPerson({
+      ...data,
+      checked: false,
+      checkedAt: null,
+      checkedBy: null,
+      createdAt: Date.now()
+    });
+
+    // Success: hide the form, show the message
+    $('#add-success-text').textContent = `${data.name} is now on the Check List. Volunteers can see them right away.`;
+    form.reset();
+    form.hidden = true;
+    $('#add-success').hidden = false;
+    $('#add-success-title').focus();
+    toast('Person saved.');
+  } catch (err) {
+    console.error(err);
+    toast('Could not save. Please check your connection and try again.');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Save person';
+  }
+}
+
+initFns.push(() => {
+  buildFormOptions();
+  const form = $('#person-form');
+  form.addEventListener('submit', onPersonSubmit);
+
+  // Clear a field's error as soon as the person fixes it
+  ['name', 'address', 'phone'].forEach((field) => {
+    $(`#f-${field}`).addEventListener('input', () => setFieldError(field, ''));
+  });
+  $('#risk-options').addEventListener('change', () => setFieldError('risk', ''));
+
+  const showForm = () => { $('#add-success').hidden = true; form.hidden = false; };
+  $('#add-another').addEventListener('click', () => { showForm(); $('#f-name').focus(); });
+
+  // Coming back to this screen later should show a fresh form, not an old success message
+  window.addEventListener('hashchange', () => { if (location.hash !== '#add') showForm(); });
+});
