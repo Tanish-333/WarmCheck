@@ -750,3 +750,79 @@ function renderResponder() {
 }
 
 initFns.push(() => renderers.push(renderResponder));
+
+/* =========================================================
+   9. Safety Tips: wind chill + frostbite calculator
+   (The accordion itself is plain <details> elements in index.html.)
+   ========================================================= */
+
+/*
+ * Wind chill formulas:
+ *   US (NWS):     35.74 + 0.6215T - 35.75 V^0.16 + 0.4275 T V^0.16      (T in F, V in mph)
+ *   Metric (EC):  13.12 + 0.6215T - 11.37 V^0.16 + 0.3965 T V^0.16      (T in C, V in km/h)
+ * They only apply when it is cold and windy: 50F / 10C or colder, wind of 3 mph / 5 km/h or more.
+ */
+function calcWindChill(temp, wind, metric) {
+  const coldEnough = metric ? temp <= 10 : temp <= 50;
+  const windyEnough = metric ? wind >= 5 : wind >= 3;
+  if (!coldEnough || !windyEnough) return null;
+
+  const gust = Math.pow(wind, 0.16);
+  return metric
+    ? 13.12 + 0.6215 * temp - 11.37 * gust + 0.3965 * temp * gust
+    : 35.74 + 0.6215 * temp - 35.75 * gust + 0.4275 * temp * gust;
+}
+
+/* Approximate time to frostbite on exposed skin, by wind chill (always compared in F) */
+function frostbiteInfo(chillF) {
+  if (chillF > -18) return { level: 'ok',     time: 'Frostbite is unlikely in a short time.', advice: 'Still dress in layers and cover your skin if you stay out for long.' };
+  if (chillF > -35) return { level: 'warn',   time: 'Frostbite in about 30 minutes.',         advice: 'Cover all exposed skin and keep trips outside short.' };
+  if (chillF > -48) return { level: 'danger', time: 'Frostbite in about 10 minutes.',         advice: 'Dangerous. Avoid going outside if you can.' };
+  if (chillF > -67) return { level: 'danger', time: 'Frostbite in about 5 minutes.',          advice: 'Extremely dangerous. Stay indoors.' };
+  return               { level: 'danger', time: 'Frostbite in 2 minutes or less.',        advice: 'Life-threatening cold. Stay indoors.' };
+}
+
+function renderCalculator() {
+  const metric = $('#calc-form').elements.units.value === 'metric';
+  const temp = parseFloat($('#calc-temp').value);
+  const wind = parseFloat($('#calc-wind').value);
+  const box = $('#calc-result');
+  const setBox = (level, html) => { box.className = `calc-result ${level ? 'calc-' + level : ''}`; box.innerHTML = html; };
+
+  // Update the labels for the chosen units
+  $('#calc-temp-label').innerHTML = `Air temperature (&deg;${metric ? 'C' : 'F'})`;
+  $('#calc-wind-label').textContent = `Wind speed (${metric ? 'km/h' : 'mph'})`;
+
+  if (Number.isNaN(temp) || Number.isNaN(wind)) {
+    setBox('', '<p class="calc-advice">Enter the air temperature and wind speed to see the result.</p>');
+    return;
+  }
+  if (wind < 0) {
+    setBox('', '<p class="calc-advice">Wind speed cannot be below zero.</p>');
+    return;
+  }
+
+  const chill = calcWindChill(temp, wind, metric);
+  if (chill === null) {
+    setBox('ok', `
+      <p class="calc-label">Feels like</p>
+      <p class="calc-big">${Math.round(temp)}&deg;${metric ? 'C' : 'F'}</p>
+      <p class="calc-advice">Wind chill only applies when it is ${metric ? '10&deg;C' : '50&deg;F'} or colder with wind of at least ${metric ? '5 km/h' : '3 mph'}. At these numbers it feels about like the air temperature.</p>`);
+    return;
+  }
+
+  const chillF = metric ? chill * 9 / 5 + 32 : chill;
+  const info = frostbiteInfo(chillF);
+  setBox(info.level, `
+    <p class="calc-label">Wind chill (feels like)</p>
+    <p class="calc-big">${Math.round(chill)}&deg;${metric ? 'C' : 'F'}</p>
+    <p class="calc-time">${info.time}</p>
+    <p class="calc-advice">${info.advice}</p>`);
+}
+
+initFns.push(() => {
+  const form = $('#calc-form');
+  form.addEventListener('input', renderCalculator);
+  form.addEventListener('submit', (event) => event.preventDefault());
+  renderCalculator();
+});

@@ -467,6 +467,7 @@ body.storm-active .storm-card { border-color: #E8590C; background: #FFF5EE; }
   background: var(--white) center / 14px no-repeat;
   transition: background-color .15s, border-color .15s;
 }
+.chip-check input[type="radio"] + span::before { border-radius: 50%; }
 .chip-check:hover span { border-color: var(--blue); }
 .chip-check input:active + span { transform: scale(.97); }
 .chip-check input:checked + span { background: #DCEBFD; border-color: var(--blue); color: var(--navy); }
@@ -731,6 +732,98 @@ body.storm-active .storm-card { border-color: #E8590C; background: #FFF5EE; }
 .resp-empty { padding: 40px 20px; border-radius: var(--radius); background: var(--navy-2); text-align: center; }
 .resp-empty h2 { color: #5FD39A; }
 .resp-empty p { margin: 0; color: #CFE3F8; }
+
+/* ---------- Safety Tips ---------- */
+.accordion { display: grid; gap: 14px; }
+.tip { padding: 0; overflow: hidden; }
+.tip summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color .15s;
+}
+.tip summary::-webkit-details-marker { display: none; }
+.tip summary:hover { background: #F4F9FE; }
+.tip summary:focus-visible { outline-offset: -3px; border-radius: var(--radius); }
+.tip-heading { display: grid; gap: 2px; }
+.tip-title { font-size: 1.25rem; font-weight: 800; }
+.tip-sub { color: var(--muted); font-size: .95rem; }
+.tip-chevron { color: var(--blue-dark); transition: transform .25s var(--ease); }
+.tip[open] .tip-chevron { transform: rotate(180deg); }
+.tip-body { padding: 4px 20px 22px; animation: tip-in .3s var(--ease); }
+@keyframes tip-in { from { opacity: 0; transform: translateY(-6px); } }
+
+.tip-steps { margin: 0 0 18px; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 12px; }
+.tip-steps li { position: relative; padding-left: 44px; counter-increment: step; }
+.tip-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-size: .9rem;
+  font-weight: 800;
+}
+.tip-warning {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--red-bg);
+  border-left: 6px solid var(--red);
+  color: #7A1610;
+}
+.tip-warning .icon { color: var(--red-text); margin-top: 2px; }
+.tip-warning strong { color: var(--red-text); }
+
+/* Calculator */
+.calc { margin-top: 32px; }
+.calc h2 { margin-bottom: 6px; }
+.calc-intro { color: var(--muted); }
+.calc-fields { display: grid; gap: 18px; margin-top: 18px; }
+@media (min-width: 600px) { .calc-fields { grid-template-columns: 1fr 1fr; } }
+.field input[type="number"] {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+.field input[type="number"]:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(47, 128, 237, .22); }
+
+.calc-result {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--ice);
+  border-left: 8px solid #9DBEE0;
+  transition: background-color .3s, border-color .3s;
+}
+.calc-result .calc-big { margin: 0; font-size: 3rem; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+.calc-result .calc-label { margin: 0 0 4px; font-weight: 700; color: var(--muted); }
+.calc-result .calc-time { margin: 10px 0 0; font-size: 1.2rem; font-weight: 800; }
+.calc-result .calc-advice { margin: 6px 0 0; }
+.calc-result.calc-ok { background: var(--green-bg); border-left-color: var(--green); }
+.calc-result.calc-warn { background: var(--amber-bg); border-left-color: var(--amber); }
+.calc-result.calc-danger { background: var(--red-bg); border-left-color: var(--red); }
+.calc-note { margin: 14px 0 0; color: var(--muted); font-size: .9rem; }
 
 /* ---------- Footer ---------- */
 .footer { padding: 28px 0 36px; text-align: center; color: var(--muted); font-size: .95rem; }
