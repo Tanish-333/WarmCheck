@@ -214,6 +214,35 @@
       </div>
     </section>
 
+    <!-- ============ CHECK LIST ============ -->
+    <section class="view" data-view="check" hidden aria-labelledby="check-title">
+      <div class="container page">
+        <div class="page-head">
+          <h1 id="check-title" tabindex="-1">Check List</h1>
+          <p>Highest risk first, people who still need a check before the rest. Tap "Mark as Checked" once you have confirmed someone is safe.</p>
+        </div>
+
+        <div class="toolbar">
+          <div class="search">
+            <label for="search" class="sr-only">Search people</label>
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="search" type="search" placeholder="Search name, address or need" autocomplete="off">
+          </div>
+          <div class="chips" id="filter-chips" role="group" aria-label="Filter people">
+            <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-filter="unchecked" aria-pressed="false">Not checked</button>
+            <button type="button" class="chip" data-filter="checked" aria-pressed="false">Checked</button>
+            <button type="button" class="chip" data-filter="high" aria-pressed="false">High risk</button>
+          </div>
+        </div>
+
+        <p id="list-count" class="list-count" aria-live="polite"></p>
+        <div id="people-grid" class="people-grid"></div>
+
+        <div id="list-empty" class="card empty" hidden></div>
+      </div>
+    </section>
+
     <!--VIEWS-->
 
   </main>
@@ -225,7 +254,22 @@
     </div>
   </footer>
 
-  <!--DIALOGS-->
+  <!-- Popup: who is doing the check? -->
+  <dialog id="check-dialog" class="dialog" aria-labelledby="dlg-title">
+    <form id="check-form" novalidate>
+      <h2 id="dlg-title">Mark as checked</h2>
+      <p id="dlg-person" class="dialog-person"></p>
+      <div class="field">
+        <label for="volunteer-name">Your name</label>
+        <input id="volunteer-name" type="text" autocomplete="given-name" maxlength="60" placeholder="For example: Sam">
+        <p class="field-error" id="err-volunteer" hidden>Please enter your name.</p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="dlg-cancel">Cancel</button>
+        <button type="submit" class="btn btn-success">Confirm check</button>
+      </div>
+    </form>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

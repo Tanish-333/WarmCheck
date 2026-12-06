@@ -407,3 +407,263 @@ initFns.push(() => {
   // Coming back to this screen later should show a fresh form, not an old success message
   window.addEventListener('hashchange', () => { if (location.hash !== '#add') showForm(); });
 });
+
+/* =========================================================
+   6. Shared list helpers (used by Check List and Responder View)
+   ========================================================= */
+
+/* Most urgent first: high risk, then people not yet checked, then by name */
+function sortPeople(list) {
+  const weight = (p) => (RISKS[p.risk] ? RISKS[p.risk].weight : 3);
+  return [...list].sort((a, b) =>
+    weight(a) - weight(b)
+    || Number(!!a.checked) - Number(!!b.checked)
+    || (a.name || '').localeCompare(b.name || '')
+  );
+}
+
+/*
+ * Keeps a list of DOM elements in step with the data WITHOUT rebuilding everything.
+ * Existing cards are updated in place (so CSS transitions can run, e.g. red -> green),
+ * new ones are added, missing ones removed, and the order is fixed at the end.
+ */
+function syncList(container, items, cache, create, update) {
+  const seen = new Set();
+  items.forEach((item) => {
+    let el = cache.get(item.id);
+    if (!el) { el = create(item); cache.set(item.id, el); }
+    update(el, item);
+    seen.add(item.id);
+  });
+  cache.forEach((el, id) => {
+    if (!seen.has(id)) { el.remove(); cache.delete(id); }
+  });
+  // Put elements in order, moving as few of them as possible
+  let ref = container.firstElementChild;
+  items.forEach((item) => {
+    const el = cache.get(item.id);
+    if (el === ref) ref = ref.nextElementSibling;
+    else container.insertBefore(el, ref);
+  });
+}
+
+/* "3:42 PM" today, or "Dec 5, 3:42 PM" for an older check */
+function formatTime(ms) {
+  const date = new Date(ms);
+  const time = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return date.toDateString() === new Date().toDateString()
+    ? time
+    : `${date.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`;
+}
+
+/* Small helper to build an element */
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/* Fill a `.tags` list with a person's needs */
+function fillTags(list, needs) {
+  list.replaceChildren(...(needs || []).map((need) => el('li', '', need)));
+  list.hidden = !(needs && needs.length);
+}
+
+/* =========================================================
+   7. Check List screen
+   ========================================================= */
+
+const VOLUNTEER_KEY = 'warmcheck.volunteer';   // remembers the volunteer's name
+const listView = { filter: 'all', search: '', cards: new Map() };
+
+const FILTERS = {
+  all: () => true,
+  unchecked: (p) => !p.checked,
+  checked: (p) => !!p.checked,
+  high: (p) => p.risk === 'high'
+};
+
+/* Build one card (once). Text is filled in by updateCard. */
+function createCard() {
+  const card = el('article', 'person-card');
+  card.innerHTML = `
+    <div class="person-top">
+      <h3 class="person-name"></h3>
+      <span class="badge"></span>
+    </div>
+    <p class="person-address"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span></span></p>
+    <p class="person-notes"></p>
+    <ul class="tags" aria-label="Needs"></ul>
+    <p class="status"><span class="status-dot" aria-hidden="true"></span><span class="status-text"></span></p>
+    <button type="button" class="btn" data-action="toggle"></button>`;
+  return card;
+}
+
+/* Copy a person's data onto their card */
+function updateCard(card, p) {
+  const wasUnchecked = card.dataset.checked === 'false';   // true only if this card existed and was not checked
+  const isChecked = !!p.checked;
+
+  card.dataset.id = p.id;
+  card.dataset.checked = String(isChecked);
+  card.classList.toggle('is-checked', isChecked);
+
+  // Brief green pulse when someone is checked while you are watching
+  if (wasUnchecked && isChecked) {
+    card.classList.remove('flash');
+    void card.offsetWidth;            // restart the animation
+    card.classList.add('flash');
+  }
+
+  $('.person-name', card).textContent = p.name;
+  $('.person-address span', card).textContent = p.address;
+
+  const notes = $('.person-notes', card);
+  notes.textContent = p.notes || '';
+  notes.hidden = !p.notes;
+
+  const risk = RISKS[p.risk] || RISKS.low;
+  const badge = $('.badge', card);
+  badge.textContent = `${risk.label} risk`;
+  badge.className = `badge badge-${RISKS[p.risk] ? p.risk : 'low'}`;
+
+  fillTags($('.tags', card), p.needs);
+
+  $('.status-text', card).textContent = isChecked
+    ? `Checked at ${formatTime(p.checkedAt)} by ${p.checkedBy || 'a volunteer'}`
+    : 'Not checked';
+
+  const button = $('.btn', card);
+  button.className = `btn ${isChecked ? 'btn-secondary' : 'btn-primary'}`;
+  button.innerHTML = isChecked
+    ? '<svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg> Undo check'
+    : '<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Mark as Checked';
+  button.setAttribute('aria-label', `${isChecked ? 'Undo check for' : 'Mark as checked:'} ${p.name}`);
+}
+
+/* The empty-state message depends on why the list is empty */
+function emptyMessage() {
+  if (!state.people.length) {
+    return { title: 'No one is on the list yet', text: 'Add the first person to start checking on your neighbors.', add: true };
+  }
+  if (listView.search) {
+    return { title: 'No matches', text: `Nobody matches "${listView.search}". Try a different name or address.` };
+  }
+  if (listView.filter === 'unchecked') {
+    return { title: 'Everyone is safe.', text: 'Nobody needs a check right now.', safe: true };
+  }
+  if (listView.filter === 'checked') {
+    return { title: 'Nobody has been checked yet', text: 'People you mark as checked will show up here.' };
+  }
+  return { title: 'No high risk people', text: 'Nobody on the list is marked high risk.' };
+}
+
+function renderEmpty(box) {
+  const msg = emptyMessage();
+  box.innerHTML = `
+    <span class="empty-icon ${msg.safe ? 'is-safe' : ''}"><svg class="icon" aria-hidden="true"><use href="#${msg.safe ? 'i-check' : 'i-snow'}"/></svg></span>
+    <h2></h2>
+    <p></p>
+    ${msg.add ? '<div class="form-actions"><a class="btn btn-primary" href="#add">Add a Person</a></div>' : ''}`;
+  $('h2', box).textContent = msg.title;
+  $('p', box).textContent = msg.text;
+}
+
+function renderCheckList() {
+  const grid = $('#people-grid');
+  const empty = $('#list-empty');
+  const count = $('#list-count');
+
+  if (!state.ready) { count.textContent = 'Loading people...'; return; }
+
+  const query = listView.search.toLowerCase();
+  const visible = sortPeople(state.people).filter((p) => {
+    if (!FILTERS[listView.filter](p)) return false;
+    if (!query) return true;
+    return [p.name, p.address, p.notes, ...(p.needs || [])].join(' ').toLowerCase().includes(query);
+  });
+
+  syncList(grid, visible, listView.cards, createCard, updateCard);
+
+  count.textContent = state.people.length
+    ? `Showing ${visible.length} of ${state.people.length} ${state.people.length === 1 ? 'person' : 'people'}`
+    : '';
+  empty.hidden = visible.length > 0;
+  if (!empty.hidden) renderEmpty(empty);
+}
+
+/* ---------- "Who is checking?" popup ---------- */
+let pendingCheckId = null;
+
+function openCheckDialog(person) {
+  pendingCheckId = person.id;
+  $('#dlg-person').textContent = `${person.name}, ${person.address}`;
+  $('#volunteer-name').value = localStorage.getItem(VOLUNTEER_KEY) || '';
+  $('#err-volunteer').hidden = true;
+  $('#check-dialog').showModal();
+}
+
+async function onCheckSubmit(event) {
+  event.preventDefault();
+  const name = $('#volunteer-name').value.trim();
+  if (!name) {
+    $('#err-volunteer').hidden = false;
+    $('#volunteer-name').focus();
+    return;
+  }
+  localStorage.setItem(VOLUNTEER_KEY, name);   // remember for next time
+  $('#check-dialog').close();
+
+  const person = state.people.find((p) => p.id === pendingCheckId);
+  try {
+    await store.updatePerson(pendingCheckId, { checked: true, checkedAt: Date.now(), checkedBy: name });
+    toast(`${person ? person.name : 'Person'} marked as checked.`);
+  } catch (err) {
+    console.error(err);
+    toast('Could not save the check. Please try again.');
+  }
+}
+
+async function undoCheck(person) {
+  try {
+    await store.updatePerson(person.id, { checked: false, checkedAt: null, checkedBy: null });
+    toast(`Check undone for ${person.name}.`);
+  } catch (err) {
+    console.error(err);
+    toast('Could not undo. Please try again.');
+  }
+}
+
+initFns.push(() => {
+  renderers.push(renderCheckList);
+
+  // One click handler for every card button
+  $('#people-grid').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-action="toggle"]');
+    if (!button) return;
+    const person = state.people.find((p) => p.id === button.closest('.person-card').dataset.id);
+    if (!person) return;
+    if (person.checked) undoCheck(person);
+    else openCheckDialog(person);
+  });
+
+  $('#search').addEventListener('input', (event) => {
+    listView.search = event.target.value.trim();
+    renderCheckList();
+  });
+
+  $('#filter-chips').addEventListener('click', (event) => {
+    const chip = event.target.closest('.chip');
+    if (!chip) return;
+    listView.filter = chip.dataset.filter;
+    $$('#filter-chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    renderCheckList();
+  });
+
+  const dialog = $('#check-dialog');
+  $('#check-form').addEventListener('submit', onCheckSubmit);
+  $('#dlg-cancel').addEventListener('click', () => dialog.close());
+  // Clicking the dark area outside the popup closes it
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+});
