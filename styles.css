@@ -300,6 +300,8 @@ a { color: var(--blue-dark); }
 .footer p { margin: 0 0 6px; }
 body[data-view="responder"] .footer { color: #9DB4CF; }
 .mode-note { font-size: .9rem; }
+.mode-note.is-error { color: var(--red-text); font-weight: 700; }
+body[data-view="responder"] .mode-note.is-error { color: #FF8A8E; }
 
 /* ---------- Toast ---------- */
 .toast {
