@@ -295,6 +295,123 @@ a { color: var(--blue-dark); }
 @keyframes snowfall-400 { to { transform: translateY(400px); } }
 @keyframes snowfall-240 { to { transform: translateY(240px); } }
 
+/* ---------- Helpers ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Storm banner + Storm Mode switch ---------- */
+.storm-banner {
+  background: linear-gradient(90deg, #D13438, #E8590C);
+  color: var(--white);
+  animation: banner-in .4s var(--ease);
+}
+.storm-banner-inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.storm-banner strong { font-size: 1.1rem; font-weight: 800; letter-spacing: .06em; }
+.storm-banner span { font-weight: 500; }
+@keyframes banner-in { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Storm Mode: a thin orange line under the navbar on every screen */
+body.storm-active .navbar { box-shadow: 0 3px 0 #E8590C, 0 2px 12px rgba(11, 31, 58, .25); }
+
+.storm-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: -40px;          /* overlaps the hero a little */
+  position: relative;
+  z-index: 3;
+  border: 2px solid transparent;
+  transition: border-color .3s, background-color .3s;
+}
+.storm-card h2 { margin-bottom: 6px; }
+.storm-card p { margin: 0; color: var(--muted); max-width: 52ch; }
+body.storm-active .storm-card { border-color: #E8590C; background: #FFF5EE; }
+
+.switch { display: inline-flex; align-items: center; gap: 14px; cursor: pointer; min-height: 56px; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch-track {
+  position: relative;
+  width: 84px;
+  height: 46px;
+  border-radius: 999px;
+  background: #A9BCD3;
+  transition: background-color .25s;
+  flex: none;
+}
+.switch-thumb {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 2px 6px rgba(11, 31, 58, .3);
+  transition: transform .25s var(--ease);
+}
+.switch input:checked + .switch-track { background: #E8590C; }
+.switch input:checked + .switch-track .switch-thumb { transform: translateX(38px); }
+.switch input:focus-visible + .switch-track { outline: 3px solid var(--blue); outline-offset: 3px; }
+.switch-label { font-weight: 800; font-size: 1.1rem; min-width: 2.2em; }
+
+/* ---------- Stat cards ---------- */
+.stats { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }
+@media (min-width: 700px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+
+.stat { border-top: 6px solid var(--blue); }
+.stat-checked { border-top-color: var(--green); }
+.stat-need { border-top-color: var(--red); }
+.stat-label { margin: 0; font-weight: 700; color: var(--muted); }
+.stat-number { margin: 4px 0 0; font-size: 3.2rem; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+.stat-checked .stat-number { color: var(--green-text); }
+.stat-need .stat-number { color: var(--red-text); }
+
+/* ---------- How it works ---------- */
+.how { margin-top: 48px; }
+.steps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 800px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.step p { margin: 0; color: var(--muted); }
+.step h3 { display: flex; align-items: center; gap: 10px; }
+.step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: var(--ice);
+  color: var(--blue-dark);
+}
+.step-icon .icon { width: 28px; height: 28px; }
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-size: .95rem;
+}
+
 /* ---------- Footer ---------- */
 .footer { padding: 28px 0 36px; text-align: center; color: var(--muted); font-size: .95rem; }
 .footer p { margin: 0 0 6px; }

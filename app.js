@@ -232,3 +232,49 @@ function startData() {
 }
 
 initFns.push(startData);
+
+/* =========================================================
+   4. Home screen: Storm Mode and live stat cards
+   ========================================================= */
+
+/* A person counts as checked when `checked` is true */
+const checkedCount = () => state.people.filter((p) => p.checked).length;
+
+function renderStorm() {
+  $('#storm-banner').hidden = !state.storm;
+  document.body.classList.toggle('storm-active', state.storm);
+  $('#storm-toggle').checked = state.storm;
+  $('#storm-state').textContent = state.storm ? 'On' : 'Off';
+}
+
+function renderStats() {
+  const total = state.people.length;
+  const checked = checkedCount();
+  $('#stat-total').textContent = total;
+  $('#stat-checked').textContent = checked;
+  $('#stat-need').textContent = total - checked;
+}
+
+async function onStormToggle(event) {
+  const turnOn = event.target.checked;
+
+  // Turning on wipes everyone's check marks for ALL devices, so ask first
+  if (turnOn && checkedCount() > 0) {
+    const ok = confirm(`Storm Mode resets ${checkedCount()} checked people to "not checked" for everyone. Continue?`);
+    if (!ok) { event.target.checked = false; return; }
+  }
+
+  try {
+    await store.setStorm(turnOn);
+    toast(turnOn ? 'Storm Mode is on. Everyone needs a fresh check.' : 'Storm Mode is off.');
+  } catch (err) {
+    console.error(err);
+    event.target.checked = state.storm;
+    toast('Could not change Storm Mode. Please try again.');
+  }
+}
+
+initFns.push(() => {
+  $('#storm-toggle').addEventListener('change', onStormToggle);
+  renderers.push(renderStorm, renderStats);
+});

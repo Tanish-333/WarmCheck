@@ -70,7 +70,14 @@
     </div>
   </header>
 
-  <!--STORM-BANNER-->
+  <!-- Shown on every screen while Storm Mode is on -->
+  <div id="storm-banner" class="storm-banner" role="alert" hidden>
+    <div class="container storm-banner-inner">
+      <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+      <strong>STORM MODE ACTIVE</strong>
+      <span>Everyone was reset to "not checked". Start a fresh round of checks.</span>
+    </div>
+  </div>
 
   <main id="main">
 
@@ -89,7 +96,63 @@
         </div>
       </div>
 
-      <!--HOME-CONTENT-->
+      <div class="container page">
+
+        <!-- Storm Mode switch -->
+        <section class="card storm-card" aria-labelledby="storm-title">
+          <div class="storm-text">
+            <h2 id="storm-title">Storm Mode</h2>
+            <p>Switch this on when a storm hits. Everyone goes back to "not checked" so volunteers can start a fresh round.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="storm-toggle" role="switch">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            <span class="switch-label" id="storm-state">Off</span>
+          </label>
+        </section>
+
+        <!-- Live numbers -->
+        <section aria-labelledby="stats-title">
+          <h2 id="stats-title" class="sr-only">Live numbers</h2>
+          <div class="stats">
+            <div class="card stat stat-total">
+              <p class="stat-label">Total people</p>
+              <p class="stat-number" id="stat-total">0</p>
+            </div>
+            <div class="card stat stat-checked">
+              <p class="stat-label">Checked</p>
+              <p class="stat-number" id="stat-checked">0</p>
+            </div>
+            <div class="card stat stat-need">
+              <p class="stat-label">Still need a check</p>
+              <p class="stat-number" id="stat-need">0</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- How it works -->
+        <section class="how" aria-labelledby="how-title">
+          <h2 id="how-title">How it works</h2>
+          <ol class="steps">
+            <li class="card step">
+              <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"/></svg></span>
+              <h3><span class="step-num">1</span> Add people</h3>
+              <p>Neighbors, family and volunteers add anyone who could be in danger: older adults, people living alone, or anyone without heat.</p>
+            </li>
+            <li class="card step">
+              <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span>
+              <h3><span class="step-num">2</span> Check in</h3>
+              <p>Volunteers knock on doors, call, and tap "Mark as Checked". Red turns green on every phone right away.</p>
+            </li>
+            <li class="card step">
+              <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <h3><span class="step-num">3</span> Responders see what is left</h3>
+              <p>First responders get a short, priority list of people nobody has reached yet, with call and map links.</p>
+            </li>
+          </ol>
+        </section>
+
+      </div>
     </section>
 
     <!--VIEWS-->
