@@ -670,6 +670,68 @@ body.storm-active .storm-card { border-color: #E8590C; background: #FFF5EE; }
 .dialog-actions { display: flex; gap: 12px; margin-top: 20px; }
 .dialog-actions .btn { flex: 1; padding: 0 12px; }
 
+/* ---------- Responder View (dark command center) ---------- */
+.responder { color: var(--white); }
+.resp-eyebrow { margin: 0 0 8px; color: #8CC4FF; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .95rem; }
+.resp-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: 24px; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+.resp-number {
+  font-size: clamp(5rem, 22vw, 9rem);
+  line-height: .9;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  color: #FF7A7F;
+  font-variant-numeric: tabular-nums;
+}
+.resp-number.is-zero { color: #5FD39A; }
+.resp-number.is-empty { color: #9DB4CF; }
+
+.resp-progress { padding: 20px; border-radius: var(--radius); background: var(--navy-2); margin-bottom: 32px; }
+.resp-progress-meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: #CFE3F8; font-weight: 600; }
+.resp-progress-meta strong { color: var(--white); }
+.progress { height: 22px; border-radius: 999px; background: #0B1F3A; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4); }
+.progress-bar {
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #30A46C, #5FD39A);
+  transition: width .8s var(--ease);
+}
+
+.resp-subtitle { margin-bottom: 14px; font-size: 1.3rem; color: #CFE3F8; }
+.resp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+
+.resp-row {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border-left: 10px solid var(--risk-color, #6B8EBF);
+  border-radius: var(--radius);
+  background: var(--navy-2);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .25);
+}
+@media (min-width: 760px) { .resp-row { grid-template-columns: 1fr auto; align-items: center; } }
+.resp-row.risk-high { --risk-color: #FF5A60; }
+.resp-row.risk-medium { --risk-color: var(--amber); }
+.resp-row.risk-low { --risk-color: #6FA8F5; }
+.resp-row .badge { margin-bottom: 8px; display: inline-block; }
+.resp-row .badge-low { background: #1E4A85; color: #D6E8FF; }
+.resp-row .badge-medium { background: #3D2E0A; color: #FFD78A; }
+.resp-name { margin: 0 0 4px; font-size: 1.6rem; overflow-wrap: anywhere; }
+.resp-address { margin: 0; font-size: 1.2rem; color: #D6E6F7; font-weight: 500; overflow-wrap: anywhere; }
+.resp-meta { margin: 8px 0 0; color: #9DB4CF; font-size: .95rem; overflow-wrap: anywhere; }
+
+.resp-actions { display: flex; gap: 12px; }
+.resp-actions .btn { flex: 1; min-width: 140px; min-height: 56px; }
+.btn-call { background: var(--green); color: var(--white); }
+.btn-call:hover { background: #268a5a; }
+.btn-dir { background: var(--blue); color: var(--white); }
+.btn-dir:hover { background: var(--blue-dark); }
+.responder :focus-visible, .responder:focus-visible { outline-color: #8CC4FF; }
+
+.resp-empty { padding: 40px 20px; border-radius: var(--radius); background: var(--navy-2); text-align: center; }
+.resp-empty h2 { color: #5FD39A; }
+.resp-empty p { margin: 0; color: #CFE3F8; }
+
 /* ---------- Footer ---------- */
 .footer { padding: 28px 0 36px; text-align: center; color: var(--muted); font-size: .95rem; }
 .footer p { margin: 0 0 6px; }

@@ -667,3 +667,86 @@ initFns.push(() => {
   // Clicking the dark area outside the popup closes it
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 });
+
+/* =========================================================
+   8. Responder View: only people who still need a check
+   ========================================================= */
+
+const responder = { cards: new Map() };
+
+function createResponderRow() {
+  const row = el('li', 'resp-row');
+  row.innerHTML = `
+    <div class="resp-info">
+      <span class="badge"></span>
+      <h3 class="resp-name"></h3>
+      <p class="resp-address"></p>
+      <p class="resp-meta"></p>
+    </div>
+    <div class="resp-actions">
+      <a class="btn btn-call" data-call><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Call</a>
+      <a class="btn btn-dir" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-directions"/></svg> Directions</a>
+    </div>`;
+  return row;
+}
+
+function updateResponderRow(row, p) {
+  const key = RISKS[p.risk] ? p.risk : 'low';
+  row.className = `resp-row risk-${key}`;
+
+  const badge = $('.badge', row);
+  badge.textContent = `${RISKS[key].label} risk`;
+  badge.className = `badge badge-${key}`;
+
+  $('.resp-name', row).textContent = p.name;
+  $('.resp-address', row).textContent = p.address;
+
+  const meta = [...(p.needs || []), p.notes].filter(Boolean).join(' · ');
+  const metaEl = $('.resp-meta', row);
+  metaEl.textContent = meta;
+  metaEl.hidden = !meta;
+
+  // Call = tel: link, Directions = Google Maps search for the address
+  const call = $('[data-call]', row);
+  const dialable = (p.phone || '').replace(/[^\d+]/g, '');
+  call.hidden = !dialable;
+  call.href = `tel:${dialable}`;
+  call.setAttribute('aria-label', `Call ${p.name}${p.phone ? ' at ' + p.phone : ''}`);
+
+  const directions = $('.btn-dir', row);
+  directions.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}`;
+  directions.setAttribute('aria-label', `Directions to ${p.name}, ${p.address} (opens Google Maps)`);
+}
+
+function renderResponder() {
+  if (!state.ready) return;
+
+  const total = state.people.length;
+  const checked = checkedCount();
+  const need = total - checked;
+  const percent = total ? Math.round((checked / total) * 100) : 0;
+
+  const number = $('#resp-number');
+  number.textContent = need;
+  number.classList.toggle('is-zero', need === 0 && total > 0);   // green: everyone is safe
+  number.classList.toggle('is-empty', total === 0);              // neutral: nobody added yet
+  $('#resp-label').textContent = need === 1 ? 'person still needs a check' : 'people still need a check';
+
+  $('#resp-detail').textContent = `${checked} of ${total} checked`;
+  $('#resp-percent').textContent = `${percent}% checked`;
+  $('#resp-bar').style.width = `${percent}%`;
+  $('#resp-progress').setAttribute('aria-valuenow', percent);
+
+  const waiting = sortPeople(state.people.filter((p) => !p.checked));
+  syncList($('#resp-list'), waiting, responder.cards, createResponderRow, updateResponderRow);
+
+  const empty = $('#resp-empty');
+  empty.hidden = waiting.length > 0;
+  if (!empty.hidden) {
+    empty.innerHTML = total
+      ? '<h2>Everyone is safe.</h2><p>Nobody needs a check right now.</p>'
+      : '<h2>No one is on the list yet.</h2><p>Add people on the Add Person screen and they will show up here.</p>';
+  }
+}
+
+initFns.push(() => renderers.push(renderResponder));

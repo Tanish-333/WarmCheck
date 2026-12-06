@@ -243,6 +243,31 @@
       </div>
     </section>
 
+    <!-- ============ RESPONDER VIEW (dark command center) ============ -->
+    <section class="view responder" data-view="responder" hidden aria-labelledby="resp-title">
+      <div class="container page">
+        <p class="resp-eyebrow">Responder view</p>
+        <h1 id="resp-title" class="resp-title" tabindex="-1">
+          <span class="resp-number" id="resp-number">0</span>
+          <span id="resp-label">people still need a check</span>
+        </h1>
+
+        <div class="resp-progress">
+          <div class="resp-progress-meta">
+            <span id="resp-detail">0 of 0 checked</span>
+            <strong id="resp-percent">0% checked</strong>
+          </div>
+          <div class="progress" id="resp-progress" role="progressbar" aria-label="Percent of people checked" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-bar" id="resp-bar"></div>
+          </div>
+        </div>
+
+        <h2 class="resp-subtitle">Priority list</h2>
+        <ul id="resp-list" class="resp-list"></ul>
+        <div id="resp-empty" class="resp-empty" hidden></div>
+      </div>
+    </section>
+
     <!--VIEWS-->
 
   </main>
