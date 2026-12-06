@@ -382,6 +382,12 @@ body.storm-active .storm-card { border-color: #E8590C; background: #FFF5EE; }
 .stat-checked .stat-number { color: var(--green-text); }
 .stat-need .stat-number { color: var(--red-text); }
 
+/* ---------- Demo data card ---------- */
+.demo-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 24px; }
+.demo-card h2 { font-size: 1.25rem; margin-bottom: 4px; }
+.demo-card p { margin: 0; color: var(--muted); max-width: 54ch; }
+@media (max-width: 520px) { .demo-card .btn { width: 100%; } }
+
 /* ---------- How it works ---------- */
 .how { margin-top: 48px; }
 .steps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 16px; grid-template-columns: 1fr; }
