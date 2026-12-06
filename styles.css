@@ -1,0 +1,330 @@
+/* =========================================================
+   WarmCheck styles
+   Sections: variables, base, layout, navbar, buttons, hero
+   ========================================================= */
+
+/* ---------- Variables ---------- */
+:root {
+  --navy: #0B1F3A;
+  --navy-2: #123257;
+  --ice: #E8F4FD;
+  --blue: #2F80ED;
+  --blue-dark: #1C66CC;
+  --red: #E5484D;
+  --green: #30A46C;
+  --amber: #F5A524;
+
+  /* Darker text versions so small text stays readable on light backgrounds */
+  --red-text: #B42318;
+  --green-text: #1B7A4B;
+  --amber-text: #8A5300;
+  --red-bg: #FDECEC;
+  --green-bg: #E6F6EE;
+  --amber-bg: #FEF3DC;
+
+  --text: #0B1F3A;
+  --muted: #4A5B73;
+  --line: #D3E3F2;
+  --white: #fff;
+
+  --radius: 16px;
+  --shadow: 0 2px 4px rgba(11, 31, 58, .05), 0 8px 24px rgba(11, 31, 58, .08);
+  --shadow-lg: 0 4px 8px rgba(11, 31, 58, .08), 0 16px 40px rgba(11, 31, 58, .14);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1rem;           /* 16px minimum */
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--ice);
+  transition: background-color .3s ease;
+}
+
+/* The Responder View uses a dark "command center" page */
+body[data-view="responder"] { background: var(--navy); }
+
+h1, h2, h3, h4 { margin: 0 0 .5em; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.6rem); }
+h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); }
+h3 { font-size: 1.2rem; }
+p { margin: 0 0 1em; }
+a { color: var(--blue-dark); }
+[hidden] { display: none !important; }
+
+/* Programmatic focus on headings should not draw a ring */
+[tabindex="-1"]:focus { outline: none; }
+
+/* Clear focus outlines for keyboard users */
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  background: var(--white);
+  color: var(--navy);
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  transition: top .15s;
+}
+.skip-link:focus { top: 12px; }
+
+/* ---------- Layout ---------- */
+.container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.page { padding-top: 32px; padding-bottom: 56px; }
+.page-head { margin-bottom: 24px; }
+.page-head p { color: var(--muted); max-width: 60ch; margin-bottom: 0; }
+
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+@media (min-width: 700px) { .card { padding: 24px; } }
+
+/* ---------- Navbar ---------- */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--navy);
+  color: var(--white);
+  box-shadow: 0 2px 12px rgba(11, 31, 58, .25);
+}
+.navbar-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--white);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -.01em;
+}
+.brand-icon { width: 30px; height: 30px; color: #8CC4FF; }
+
+.nav { display: flex; gap: 4px; }
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: #CFE3F8;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background-color .15s, color .15s;
+}
+.nav a .icon { width: 20px; height: 20px; }
+.nav a:hover { background: rgba(255, 255, 255, .1); color: var(--white); }
+.nav a[aria-current="page"] { background: rgba(47, 128, 237, .28); color: var(--white); }
+.nav .short { display: none; }
+.navbar :focus-visible { outline-color: #8CC4FF; }
+
+/* On small screens the nav becomes a bottom tab bar with icons */
+@media (max-width: 860px) {
+  body { padding-bottom: 84px; }
+
+  .navbar-inner { min-height: 56px; }
+  .nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    justify-content: space-around;
+    gap: 0;
+    background: var(--navy);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 20px rgba(11, 31, 58, .3);
+  }
+  .nav a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    padding: 4px 2px;
+    font-size: .8125rem;   /* tab labels are the one small-text exception */
+    font-weight: 700;
+  }
+  .nav a .icon { width: 24px; height: 24px; }
+  .nav .long { display: none; }
+  .nav .short { display: inline; }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s, transform .1s, box-shadow .15s, border-color .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn .icon { width: 22px; height: 22px; }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+.btn-lg { min-height: 56px; padding: 0 28px; font-size: 1.125rem; }
+
+.btn-primary { background: var(--blue); color: var(--white); box-shadow: 0 4px 14px rgba(47, 128, 237, .35); }
+.btn-primary:hover:not(:disabled) { background: var(--blue-dark); box-shadow: 0 6px 18px rgba(47, 128, 237, .45); }
+
+.btn-secondary { background: var(--white); color: var(--navy); border-color: var(--line); }
+.btn-secondary:hover:not(:disabled) { border-color: var(--blue); color: var(--blue-dark); }
+
+.btn-success { background: var(--green); color: var(--white); box-shadow: 0 4px 14px rgba(48, 164, 108, .3); }
+.btn-success:hover:not(:disabled) { background: #268a5a; }
+
+.btn-outline-light { background: transparent; color: var(--white); border-color: rgba(255, 255, 255, .6); }
+.btn-outline-light:hover { background: rgba(255, 255, 255, .14); border-color: var(--white); }
+
+/* ---------- Hero + snow ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #0B1F3A 0%, #12386B 55%, #1D5BA8 100%);
+  color: var(--white);
+  padding: 64px 0 72px;
+}
+@media (min-width: 700px) { .hero { padding: 96px 0 104px; } }
+
+.hero-content { position: relative; z-index: 2; }
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  color: #CFE3F8;
+  font-weight: 700;
+  font-size: .9rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.hero h1 { max-width: 14ch; margin-bottom: 18px; }
+.hero-sub { max-width: 52ch; font-size: 1.15rem; color: #D6E6F7; margin-bottom: 32px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+@media (max-width: 480px) { .hero-actions .btn { width: 100%; } }
+
+/*
+ * Snow: pure CSS, three layers of tiled dots drifting down.
+ * Only `transform` is animated, so it stays smooth and cheap.
+ * Each layer is taller than the hero and moves exactly one tile, so the loop is seamless.
+ */
+.snow { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.snow::before, .snow::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  will-change: transform;
+}
+/* Big, slow flakes */
+.snow::before {
+  top: -400px;
+  background-image:
+    radial-gradient(4px 4px at 40px 60px, rgba(255, 255, 255, .85), transparent),
+    radial-gradient(5px 5px at 220px 160px, rgba(255, 255, 255, .8), transparent),
+    radial-gradient(4px 4px at 330px 300px, rgba(255, 255, 255, .75), transparent),
+    radial-gradient(5px 5px at 120px 350px, rgba(255, 255, 255, .8), transparent);
+  background-size: 400px 400px;
+  animation: snowfall-400 18s linear infinite;
+}
+/* Small, faster flakes */
+.snow::after {
+  top: -240px;
+  background-image:
+    radial-gradient(2px 2px at 30px 40px, rgba(255, 255, 255, .8), transparent),
+    radial-gradient(2px 2px at 110px 150px, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(3px 3px at 190px 90px, rgba(255, 255, 255, .75), transparent),
+    radial-gradient(2px 2px at 70px 210px, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(2px 2px at 210px 230px, rgba(255, 255, 255, .65), transparent);
+  background-size: 240px 240px;
+  animation: snowfall-240 10s linear infinite;
+}
+@keyframes snowfall-400 { to { transform: translateY(400px); } }
+@keyframes snowfall-240 { to { transform: translateY(240px); } }
+
+/* ---------- Footer ---------- */
+.footer { padding: 28px 0 36px; text-align: center; color: var(--muted); font-size: .95rem; }
+.footer p { margin: 0 0 6px; }
+body[data-view="responder"] .footer { color: #9DB4CF; }
+.mode-note { font-size: .9rem; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  z-index: 200;
+  max-width: calc(100% - 32px);
+  padding: 14px 22px;
+  border-radius: 14px;
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translate(-50%, 20px);
+  pointer-events: none;
+  transition: opacity .25s, transform .25s var(--ease);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 861px) { .toast { bottom: 32px; } }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .snow { display: none; }
+}
