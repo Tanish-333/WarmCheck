@@ -835,6 +835,8 @@ body.storm-active .storm-card { border-color: #E8590C; background: #FFF5EE; }
 .footer { padding: 28px 0 36px; text-align: center; color: var(--muted); font-size: .95rem; }
 .footer p { margin: 0 0 6px; }
 body[data-view="responder"] .footer { color: #9DB4CF; }
+.footer a { font-weight: 700; }
+body[data-view="responder"] .footer a { color: #8CC4FF; }
 .mode-note { font-size: .9rem; }
 .mode-note.is-error { color: var(--red-text); font-weight: 700; }
 body[data-view="responder"] .mode-note.is-error { color: #FF8A8E; }
