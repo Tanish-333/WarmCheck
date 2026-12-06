@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // A text field that is a string no longer than `max` characters
+    function text(value, max) {
+      return value is string && value.size() <= max;
+    }
+
+    match /people/{personId} {
+      // Anyone can read the list
+      allow read: if true;
+
+      // New people must look like real entries: known fields only, sensible lengths
+      allow create: if request.resource.data.keys().hasOnly(
+          ['name', 'address', 'phone', 'notes', 'needs', 'risk',
+           'checked', 'checkedAt', 'checkedBy', 'createdAt'])
+        && text(request.resource.data.name, 80) && request.resource.data.name.size() >= 2
+        && text(request.resource.data.address, 140) && request.resource.data.address.size() >= 5
+        && text(request.resource.data.phone, 25)
+        && text(request.resource.data.notes, 400)
+        && request.resource.data.needs is list && request.resource.data.needs.size() <= 5
+        && request.resource.data.risk in ['low', 'medium', 'high']
+        && request.resource.data.checked is bool
+        && (request.resource.data.checkedAt == null || request.resource.data.checkedAt is number)
+        && (request.resource.data.checkedBy == null || text(request.resource.data.checkedBy, 60))
+        && request.resource.data.createdAt is number;
+
+      // Later edits may ONLY change the check fields (name, address, risk etc. are locked)
+      allow update: if request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['checked', 'checkedAt', 'checkedBy'])
+        && request.resource.data.checked is bool
+        && (request.resource.data.checkedAt == null || request.resource.data.checkedAt is number)
+        && (request.resource.data.checkedBy == null || text(request.resource.data.checkedBy, 60));
+
+      // Nobody can delete people from the app
+      allow delete: if false;
+    }
+
+    // Storm Mode flag
+    match /settings/storm {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasOnly(['active', 'updatedAt'])
+        && request.resource.data.active is bool
+        && request.resource.data.updatedAt is number;
+    }
+  }
+}
