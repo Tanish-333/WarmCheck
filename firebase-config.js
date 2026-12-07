@@ -25,4 +25,4 @@ const firebaseConfig = {
  * Note: this only stops casual button pressing. The PIN is visible to anyone who opens
  * the page source, so it is not real security.
  */
-const coordinatorPin = "";
+const coordinatorPin = "1234";
