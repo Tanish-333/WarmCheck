@@ -411,6 +411,23 @@
     </div>
   </footer>
 
+  <!-- Popup: confirm Storm Mode (and ask for the PIN if one is set) -->
+  <dialog id="storm-dialog" class="dialog" aria-labelledby="storm-dlg-title">
+    <form id="storm-form" novalidate>
+      <h2 id="storm-dlg-title">Turn on Storm Mode?</h2>
+      <p id="storm-dlg-text" class="dialog-person"></p>
+      <div class="field" id="storm-pin-field">
+        <label for="storm-pin">Coordinator PIN</label>
+        <input id="storm-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="20">
+        <p class="field-error" id="err-pin" hidden>That PIN is not right. Please try again.</p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="storm-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="storm-confirm">Turn on</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Popup: who is doing the check? -->
   <dialog id="check-dialog" class="dialog" aria-labelledby="dlg-title">
     <form id="check-form" novalidate>

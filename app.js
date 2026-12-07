@@ -255,37 +255,67 @@ function renderStats() {
   $('#stat-need').textContent = total - checked;
 }
 
-async function onStormToggle(event) {
+/* Is a coordinator PIN set in firebase-config.js? */
+const pinRequired = () => typeof coordinatorPin !== 'undefined' && !!coordinatorPin;
+
+let pendingStorm = false;   // what the person asked for, while the dialog is open
+
+/* The switch itself only asks. If a PIN or a warning is needed, a dialog on the page handles it. */
+function onStormToggle(event) {
   const turnOn = event.target.checked;
+  event.target.checked = state.storm;   // keep showing the real state until it is confirmed
 
-  // Optional PIN (set in firebase-config.js) so random visitors cannot flip Storm Mode
-  if (typeof coordinatorPin !== 'undefined' && coordinatorPin) {
-    const entered = prompt('Enter the coordinator PIN to change Storm Mode:');
-    if (entered !== coordinatorPin) {
-      event.target.checked = state.storm;
-      if (entered !== null) toast('Wrong PIN.');
-      return;
-    }
+  // Turning on wipes everyone's check marks for ALL devices, so warn first
+  const resets = turnOn ? checkedCount() : 0;
+  if (!pinRequired() && !resets) { applyStorm(turnOn); return; }
+  openStormDialog(turnOn, resets);
+}
+
+function openStormDialog(turnOn, resets) {
+  pendingStorm = turnOn;
+  $('#storm-dlg-title').textContent = turnOn ? 'Turn on Storm Mode?' : 'Turn off Storm Mode?';
+
+  const parts = [];
+  if (resets) parts.push(`This resets ${resets} checked ${resets === 1 ? 'person' : 'people'} to "not checked" for everyone.`);
+  if (pinRequired()) parts.push('Enter the coordinator PIN to continue.');
+  $('#storm-dlg-text').textContent = parts.join(' ');
+
+  $('#storm-pin-field').hidden = !pinRequired();
+  $('#storm-pin').value = '';
+  $('#err-pin').hidden = true;
+  $('#storm-confirm').textContent = turnOn ? 'Turn on' : 'Turn off';
+  $('#storm-dialog').showModal();
+}
+
+function onStormConfirm(event) {
+  event.preventDefault();
+  if (pinRequired() && $('#storm-pin').value.trim() !== coordinatorPin) {
+    $('#err-pin').hidden = false;
+    $('#storm-pin').focus();
+    return;
   }
+  $('#storm-dialog').close();
+  applyStorm(pendingStorm);
+}
 
-  // Turning on wipes everyone's check marks for ALL devices, so ask first
-  if (turnOn && checkedCount() > 0) {
-    const ok = confirm(`Storm Mode resets ${checkedCount()} checked people to "not checked" for everyone. Continue?`);
-    if (!ok) { event.target.checked = false; return; }
-  }
-
+async function applyStorm(turnOn) {
   try {
     await store.setStorm(turnOn);
     toast(turnOn ? 'Storm Mode is on. Everyone needs a fresh check.' : 'Storm Mode is off.');
   } catch (err) {
     console.error(err);
-    event.target.checked = state.storm;
     toast('Could not change Storm Mode. Please try again.');
   }
 }
 
 initFns.push(() => {
   $('#storm-toggle').addEventListener('change', onStormToggle);
+
+  const stormDialog = $('#storm-dialog');
+  $('#storm-form').addEventListener('submit', onStormConfirm);
+  $('#storm-cancel').addEventListener('click', () => stormDialog.close());
+  stormDialog.addEventListener('click', (event) => { if (event.target === stormDialog) stormDialog.close(); });
+  $('#storm-pin').addEventListener('input', () => { $('#err-pin').hidden = true; });
   renderers.push(renderStorm, renderStats);
 });
 

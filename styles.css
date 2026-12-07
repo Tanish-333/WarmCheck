@@ -153,6 +153,8 @@ a { color: var(--blue-dark); }
   transition: background-color .15s, color .15s;
 }
 .nav a .icon { width: 20px; height: 20px; }
+.nav a { white-space: nowrap; }
+@media (max-width: 1040px) { .nav a { padding: 0 10px; gap: 6px; } .nav { gap: 2px; } }
 .nav a:hover { background: rgba(255, 255, 255, .1); color: var(--white); }
 .nav a[aria-current="page"] { background: rgba(47, 128, 237, .28); color: var(--white); }
 .nav .short { display: none; }
@@ -429,7 +431,7 @@ body:not(.show-demo) .demo-only { display: none; }
 .req { color: var(--red-text); font-weight: 600; font-size: .95rem; }
 .optional { color: var(--muted); font-weight: 500; font-size: .95rem; }
 
-.field input[type="text"], .field input[type="tel"], .field textarea {
+.field input[type="text"], .field input[type="tel"], .field input[type="password"], .field textarea {
   width: 100%;
   min-height: 52px;
   padding: 12px 16px;
