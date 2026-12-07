@@ -577,7 +577,7 @@ function renderEmpty(box) {
     <p></p>
     ${msg.add ? `<div class="form-actions">
       <a class="btn btn-primary" href="#add">Add a Person</a>
-      <button type="button" class="btn btn-secondary" data-demo>Load demo data</button>
+      <button type="button" class="btn btn-secondary demo-only" data-demo>Load demo data</button>
     </div>` : ''}`;
   $('h2', box).textContent = msg.title;
   $('p', box).textContent = msg.text;
@@ -881,6 +881,9 @@ async function loadDemoData() {
 }
 
 initFns.push(() => {
+  // Demo buttons are hidden unless the address ends in ?demo (for example yoursite.com/?demo)
+  document.body.classList.toggle('show-demo', new URLSearchParams(location.search).has('demo'));
+
   // Works for every "Load demo data" button, even ones added later
   document.addEventListener('click', (event) => {
     if (event.target.closest('[data-demo]')) loadDemoData();

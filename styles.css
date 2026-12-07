@@ -388,6 +388,9 @@ body.storm-active .storm-card { border-color: #E8590C; background: #FFF5EE; }
 .demo-card p { margin: 0; color: var(--muted); max-width: 54ch; }
 @media (max-width: 520px) { .demo-card .btn { width: 100%; } }
 
+/* Demo helpers only show when the page is opened with ?demo */
+body:not(.show-demo) .demo-only { display: none; }
+
 /* ---------- How it works ---------- */
 .how { margin-top: 48px; }
 .steps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 16px; grid-template-columns: 1fr; }
