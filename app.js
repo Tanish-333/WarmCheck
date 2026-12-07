@@ -125,12 +125,6 @@ function createFirestoreStore() {
 
     addPerson(person) { return settle(people.add(person)); },
 
-    addPeople(list) {
-      const batch = db.batch();
-      list.forEach((person) => batch.set(people.doc(), person));
-      return settle(batch.commit());
-    },
-
     updatePerson(id, changes) { return settle(people.doc(id).update(changes)); },
 
     // Turning Storm Mode ON also resets everyone to "not checked" (one batch, max 500 people)
@@ -181,11 +175,6 @@ function createLocalStore() {
     async addPerson(person) {
       const data = load();
       data.people.push({ id: newId(), ...person });
-      save(data);
-    },
-    async addPeople(list) {
-      const data = load();
-      list.forEach((person) => data.people.push({ id: newId(), ...person }));
       save(data);
     },
     async updatePerson(id, changes) {
@@ -605,10 +594,7 @@ function renderEmpty(box) {
     <span class="empty-icon ${msg.safe ? 'is-safe' : ''}"><svg class="icon" aria-hidden="true"><use href="#${msg.safe ? 'i-check' : 'i-snow'}"/></svg></span>
     <h2></h2>
     <p></p>
-    ${msg.add ? `<div class="form-actions">
-      <a class="btn btn-primary" href="#add">Add a Person</a>
-      <button type="button" class="btn btn-secondary demo-only" data-demo>Load demo data</button>
-    </div>` : ''}`;
+    ${msg.add ? '<div class="form-actions"><a class="btn btn-primary" href="#add">Add a Person</a></div>' : ''}`;
   $('h2', box).textContent = msg.title;
   $('p', box).textContent = msg.text;
 }
@@ -868,54 +854,4 @@ initFns.push(() => {
   form.addEventListener('input', renderCalculator);
   form.addEventListener('submit', (event) => event.preventDefault());
   renderCalculator();
-});
-
-/* =========================================================
-   10. Demo data (all names, addresses and numbers are made up)
-   ========================================================= */
-
-function demoPeople() {
-  const now = Date.now();
-  const base = { checked: false, checkedAt: null, checkedBy: null };
-  return [
-    { ...base, name: 'Margaret Hollis', address: '14 Birch Lane, Pinewood', phone: '(555) 555-0101', risk: 'high',
-      needs: ['No heat', 'Needs medication', 'Lives alone'], notes: 'Uses oxygen at night. Neighbor at no. 16 has a spare key.' },
-    { ...base, name: 'Harold Jensen', address: '88 Maple Court, Pinewood', phone: '(555) 555-0102', risk: 'high',
-      needs: ['No heat', 'Mobility help', 'Lives alone'], notes: 'Furnace broke yesterday. Walks with a cane.' },
-    { ...base, name: 'Walter Brandt', address: '220 Pine Street, Apt 3, Pinewood', phone: '(555) 555-0103', risk: 'medium',
-      needs: ['Mobility help', 'Lives alone'], notes: 'Hard of hearing. Knock loudly.',
-      checked: true, checkedAt: now - 25 * 60 * 1000, checkedBy: 'Sam' },
-    { ...base, name: 'Rosa Delgado', address: '41 Orchard Road, Pinewood', phone: '(555) 555-0104', risk: 'medium',
-      needs: ['Needs medication', 'Has pets'], notes: 'Insulin must stay cold. Power has been flickering.' },
-    { ...base, name: 'Priya Nair', address: '9 Cedar Court, Pinewood', phone: '(555) 555-0105', risk: 'low',
-      needs: ['Has pets'], notes: 'Has a wood stove. Happy to take in a neighbor.',
-      checked: true, checkedAt: now - 70 * 60 * 1000, checkedBy: 'Jo' },
-    { ...base, name: 'Dana Whitfield', address: '302 Lakeview Drive, Unit 6, Pinewood', phone: '(555) 555-0106', risk: 'low',
-      needs: ['Lives alone'], notes: 'Car is snowed in. Needs groceries.' }
-  ].map((person, i) => ({ ...person, createdAt: now - (6 - i) * 1000 }));
-}
-
-async function loadDemoData() {
-  // Skip anyone already on the list so pressing the button twice does not duplicate people
-  const have = new Set(state.people.map((p) => p.name));
-  const fresh = demoPeople().filter((p) => !have.has(p.name));
-  if (!fresh.length) { toast('The demo people are already on the list.'); return; }
-
-  try {
-    await store.addPeople(fresh);
-    toast(`Added ${fresh.length} demo people.`);
-  } catch (err) {
-    console.error(err);
-    toast('Could not load demo data. Please try again.');
-  }
-}
-
-initFns.push(() => {
-  // Demo buttons are hidden unless the address ends in ?demo (for example yoursite.com/?demo)
-  document.body.classList.toggle('show-demo', new URLSearchParams(location.search).has('demo'));
-
-  // Works for every "Load demo data" button, even ones added later
-  document.addEventListener('click', (event) => {
-    if (event.target.closest('[data-demo]')) loadDemoData();
-  });
 });

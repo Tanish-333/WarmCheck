@@ -56,7 +56,6 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. Open it on two devices (or two tabs) and mark someone as checked to see it update live.
 
-Tip: open the site with `?demo` on the end (for example `http://localhost:8000/?demo`) and click **Load demo data** on the Home screen to add six fake people. The button stays hidden for normal visitors.
 
 ### 5. Deploy to Vercel
 
