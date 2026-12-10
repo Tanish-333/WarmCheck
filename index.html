@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Leaflet: free map library, used with OpenStreetMap tiles on the Live Map screen -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-view="home">
@@ -34,6 +36,9 @@
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
   </svg>
 
   <a class="skip-link" href="#main">Skip to content</a>
@@ -62,6 +67,10 @@
           <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
           <span><span class="long">Responder View</span><span class="short">Responder</span></span>
         </a>
+        <a href="#map" data-nav="map">
+          <svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>
+          <span><span class="long">Live Map</span><span class="short">Map</span></span>
+        </a>
         <a href="#tips" data-nav="tips">
           <svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>
           <span><span class="long">Safety Tips</span><span class="short">Tips</span></span>
@@ -76,6 +85,25 @@
       <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
       <strong>STORM MODE ACTIVE</strong>
       <span>Everyone was reset to "not checked". Start a fresh round of checks.</span>
+    </div>
+  </div>
+
+  <!-- Environment Canada weather alert (features.js fills it in) -->
+  <div id="weather-alert" class="weather-alert" role="status" hidden>
+    <div class="container weather-alert-inner">
+      <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+      <div class="weather-alert-body">
+        <strong id="alert-title"></strong>
+        <span id="alert-area"></span>
+        <details id="alert-more">
+          <summary>Read the alert</summary>
+          <p id="alert-text"></p>
+        </details>
+      </div>
+      <div class="weather-alert-actions">
+        <button type="button" class="btn btn-primary" id="alert-storm">Turn on Storm Mode</button>
+        <button type="button" class="btn btn-ghost" id="alert-close" aria-label="Hide this alert">Hide</button>
+      </div>
     </div>
   </div>
 
@@ -103,6 +131,7 @@
           <div class="storm-text">
             <h2 id="storm-title">Storm Mode</h2>
             <p>Switch this on when a storm hits. Everyone goes back to "not checked" so volunteers can start a fresh round.</p>
+            <p class="alert-status" id="alert-status" aria-live="polite">Checking Environment Canada for weather alerts...</p>
           </div>
           <label class="switch">
             <input type="checkbox" id="storm-toggle" role="switch">
@@ -262,9 +291,48 @@
           </div>
         </div>
 
+        <div class="resp-tools">
+          <button type="button" class="btn btn-text-all" id="text-all">
+            <svg class="icon" aria-hidden="true"><use href="#i-message"/></svg> Text everyone not checked
+          </button>
+          <a class="btn btn-map-link" href="#map">
+            <svg class="icon" aria-hidden="true"><use href="#i-map"/></svg> Open Live Map
+          </a>
+        </div>
+
         <h2 class="resp-subtitle">Priority list</h2>
         <ul id="resp-list" class="resp-list"></ul>
         <div id="resp-empty" class="resp-empty" hidden></div>
+      </div>
+    </section>
+
+    <!-- ============ LIVE MAP ============ -->
+    <section class="view" data-view="map" hidden aria-labelledby="map-title">
+      <div class="container page">
+        <div class="page-head">
+          <h1 id="map-title" tabindex="-1">Live Map</h1>
+          <p>Every person on the list, updating live. Tap a pin for details and the nearest warm place.</p>
+        </div>
+
+        <div class="map-tools">
+          <button type="button" class="btn btn-primary" id="find-closest">
+            <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg> Find the closest person who needs a check
+          </button>
+          <p id="map-note" class="map-note" aria-live="polite"></p>
+        </div>
+        <div id="closest-result" class="card closest-result" aria-live="polite" hidden></div>
+
+        <div id="map" class="map" role="region" aria-label="Map of people on the list"></div>
+
+        <ul class="map-legend" aria-label="Map legend">
+          <li><span class="dot" style="--dot:#8E4EC6"></span>Asked for help by text</li>
+          <li><span class="dot" style="--dot:#D13A3F"></span>High risk</li>
+          <li><span class="dot" style="--dot:#C27C00"></span>Medium risk</li>
+          <li><span class="dot" style="--dot:#2F80ED"></span>Low risk</li>
+          <li><span class="dot" style="--dot:#30A46C"></span>Checked</li>
+          <li><span class="warm-pin is-official legend-pin"></span>Official warming centre</li>
+          <li><span class="warm-pin legend-pin"></span>Library or community centre (call ahead)</li>
+        </ul>
       </div>
     </section>
 
@@ -436,12 +504,31 @@
     </form>
   </dialog>
 
+  <!-- Popup: text everyone who still needs a check -->
+  <dialog id="text-dialog" class="dialog" aria-labelledby="text-dlg-title">
+    <form id="text-form" novalidate>
+      <h2 id="text-dlg-title">Text everyone not checked?</h2>
+      <p id="text-dlg-text" class="dialog-person"></p>
+      <div class="field">
+        <label for="text-key">Coordinator key</label>
+        <input id="text-key" type="password" autocomplete="off" maxlength="100">
+        <p class="field-error" id="err-text-key" hidden></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="text-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="text-send">Send texts</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Firebase (Firestore) from the official CDN. If it fails to load, the app falls back to demo mode. -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="app.js"></script>
+  <script src="features.js"></script>
 </body>
 </html>
