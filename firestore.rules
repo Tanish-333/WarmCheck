@@ -26,19 +26,12 @@ service cloud.firestore {
         && (request.resource.data.checkedBy == null || text(request.resource.data.checkedBy, 60))
         && request.resource.data.createdAt is number;
 
-      // Later edits may ONLY change the check fields, the map position and the text check-in
-      // status (name, address, risk etc. are locked)
+      // Later edits may ONLY change the check fields (name, address, risk etc. are locked)
       allow update: if request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['checked', 'checkedAt', 'checkedBy', 'lat', 'lng',
-                    'textStatus', 'textAt', 'textReply'])
+          .hasOnly(['checked', 'checkedAt', 'checkedBy'])
         && request.resource.data.checked is bool
         && (request.resource.data.checkedAt == null || request.resource.data.checkedAt is number)
-        && (request.resource.data.checkedBy == null || text(request.resource.data.checkedBy, 60))
-        && request.resource.data.get('lat', 0) is number
-        && request.resource.data.get('lng', 0) is number
-        && request.resource.data.get('textStatus', null) in [null, 'sent', 'safe', 'help']
-        && (request.resource.data.get('textAt', null) == null || request.resource.data.textAt is number)
-        && (request.resource.data.get('textReply', null) == null || text(request.resource.data.textReply, 160));
+        && (request.resource.data.checkedBy == null || text(request.resource.data.checkedBy, 60));
 
       // Nobody can delete people from the app
       allow delete: if false;

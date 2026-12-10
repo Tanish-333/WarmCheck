@@ -3,8 +3,7 @@
 
    Sections:
    1. Helpers
-   2. Router (switches between the six screens)
-   Extra features (map, weather alerts, warm places, text check-in) are in features.js.
+   2. Router (switches between the five screens)
    ========================================================= */
 
 'use strict';
@@ -35,13 +34,12 @@ function toast(message) {
    The page is one HTML file. The URL hash (#home, #add, ...) picks the screen.
    ========================================================= */
 
-const VIEWS = ['home', 'add', 'check', 'responder', 'map', 'tips'];
+const VIEWS = ['home', 'add', 'check', 'responder', 'tips'];
 const VIEW_TITLES = {
   home: 'WarmCheck | No neighbor left in the cold',
   add: 'Add a Person | WarmCheck',
   check: 'Check List | WarmCheck',
   responder: 'Responder View | WarmCheck',
-  map: 'Live Map | WarmCheck',
   tips: 'Safety Tips | WarmCheck'
 };
 
@@ -134,9 +132,7 @@ function createFirestoreStore() {
       const batch = db.batch();
       if (active) {
         const snap = await people.get();
-        snap.forEach((doc) => batch.update(doc.ref, {
-          checked: false, checkedAt: null, checkedBy: null, textStatus: null, textAt: null, textReply: null
-        }));
+        snap.forEach((doc) => batch.update(doc.ref, { checked: false, checkedAt: null, checkedBy: null }));
       }
       batch.set(stormDoc, { active, updatedAt: Date.now() });
       return settle(batch.commit());
@@ -189,11 +185,7 @@ function createLocalStore() {
     },
     async setStorm(active) {
       const data = load();
-      if (active) {
-        data.people.forEach((p) => Object.assign(p, {
-          checked: false, checkedAt: null, checkedBy: null, textStatus: null, textAt: null, textReply: null
-        }));
-      }
+      if (active) data.people.forEach((p) => { p.checked = false; p.checkedAt = null; p.checkedBy = null; });
       data.storm = active;
       save(data);
     }
@@ -449,13 +441,11 @@ initFns.push(() => {
    6. Shared list helpers (used by Check List and Responder View)
    ========================================================= */
 
-/* Most urgent first: people who texted for help, then high risk, then people not yet checked, then by name */
+/* Most urgent first: high risk, then people not yet checked, then by name */
 function sortPeople(list) {
   const weight = (p) => (RISKS[p.risk] ? RISKS[p.risk].weight : 3);
-  const askedHelp = (p) => (!p.checked && p.textStatus === 'help' ? 0 : 1);
   return [...list].sort((a, b) =>
-    askedHelp(a) - askedHelp(b)
-    || weight(a) - weight(b)
+    weight(a) - weight(b)
     || Number(!!a.checked) - Number(!!b.checked)
     || (a.name || '').localeCompare(b.name || '')
   );
@@ -535,7 +525,6 @@ function createCard() {
     <p class="person-notes"></p>
     <ul class="tags" aria-label="Needs"></ul>
     <p class="status"><span class="status-dot" aria-hidden="true"></span><span class="status-text"></span></p>
-    <p class="text-status" hidden></p>
     <button type="button" class="btn" data-action="toggle"></button>`;
   return card;
 }
@@ -573,14 +562,6 @@ function updateCard(card, p) {
   $('.status-text', card).textContent = isChecked
     ? `Checked at ${formatTime(p.checkedAt)} by ${p.checkedBy || 'a volunteer'}`
     : 'Not checked';
-
-  // Text check-in status (features.js): "Text sent..." or "Asked for help by text"
-  const textLine = $('.text-status', card);
-  const textInfo = textStatusText(p);
-  textLine.textContent = textInfo;
-  textLine.hidden = !textInfo;
-  textLine.classList.toggle('is-help', !p.checked && p.textStatus === 'help');
-  card.classList.toggle('asked-help', !p.checked && p.textStatus === 'help');
 
   const button = $('.btn', card);
   button.className = `btn ${isChecked ? 'btn-secondary' : 'btn-primary'}`;
@@ -730,8 +711,6 @@ function createResponderRow() {
       <h3 class="resp-name"></h3>
       <p class="resp-address"></p>
       <p class="resp-meta"></p>
-      <p class="resp-text" hidden></p>
-      <p class="resp-warm" hidden></p>
     </div>
     <div class="resp-actions">
       <a class="btn btn-call" data-call><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> Call</a>
@@ -755,18 +734,6 @@ function updateResponderRow(row, p) {
   const metaEl = $('.resp-meta', row);
   metaEl.textContent = meta;
   metaEl.hidden = !meta;
-
-  // Text check-in status and the nearest warm place (both from features.js)
-  const textEl = $('.resp-text', row);
-  const textInfo = textStatusText(p);
-  textEl.textContent = textInfo;
-  textEl.hidden = !textInfo;
-  row.classList.toggle('asked-help', p.textStatus === 'help');
-
-  const warmEl = $('.resp-warm', row);
-  const warmInfo = warmPlaceText(p);
-  warmEl.textContent = warmInfo;
-  warmEl.hidden = !warmInfo;
 
   // Call = tel: link, Directions = Google Maps search for the address
   const call = $('[data-call]', row);

@@ -26,17 +26,3 @@ const firebaseConfig = {
  * the page source, so it is not real security.
  */
 const coordinatorPin = "1234";
-
-/*
- * Map, weather alerts and warm places.
- * - area: the middle of the community you cover. The map starts here, and Environment Canada
- *   alerts are checked for this spot.
- * - warmingCentres: official warming centres your city has opened. They show on the map and
- *   in the Responder View as "Official warming centre". Example:
- *     { name: 'Example Community Centre', address: '123 Main St', lat: 43.45, lng: -80.49, hours: 'Open 24/7 during the alert' }
- *   Libraries and community centres from OpenStreetMap are shown too, marked "call ahead".
- */
-const warmcheckSettings = {
-  area: { name: 'Kitchener-Waterloo', lat: 43.4516, lng: -80.4925 },
-  warmingCentres: []
-};
